@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky &amp; Atmosphere Monitor API</title>
+<style>
+:root { --bg:#F5F6F2; --card:#fff; --ink:#14212D; --body:#44515C; --muted:#6B7780; --teal:#0E6E73; --line:#D9DDD5; --code:#EEF2EF; }
+@media (prefers-color-scheme: dark) { :root { --bg:#11181F; --card:#18222B; --ink:#E8EDF0; --body:#C3CCD2; --muted:#8F9BA4; --teal:#5DBDB8; --line:#2A3742; --code:#1F2B35; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--body); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 40px 16px 60px; }
+h1 { color:var(--ink); font-size: 30px; margin: 0 0 6px; }
+h2 { color:var(--ink); font-size: 21px; margin: 34px 0 10px; }
+.sub { color:var(--muted); margin:0 0 24px; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+code { background:var(--code); padding: 1px 5px; border-radius: 4px; color:var(--ink); }
+pre { background:var(--code); color:var(--ink); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+th, td { text-align:left; padding: 9px 12px; border-bottom:1px solid var(--line); vertical-align: top; }
+th { color:var(--ink); font-weight:600; }
+a { color:var(--teal); }
+.note { background:var(--card); border-left:4px solid var(--teal); padding: 12px 16px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sky &amp; Atmosphere Monitor API</h1>
+  <p class="sub">Public, read-only data from NARIT's Center for Atmospheric Science Research. Static JSON and CSV files, no key needed, open to browser requests from any site (CORS).</p>
+
+  <h2>Chiang Mai LiDAR: planetary boundary layer height</h2>
+  <p>PBL height from the miniMPL LiDAR at the Princess Sirindhorn AstroPark, Chiang Mai (18.8532° N, 98.9589° E), every 5 minutes, in metres above ground level.</p>
+  <p>Base URL: <code>https://narit-casr.github.io/sky-atmosphere-monitor/api/v1/lidar/chiangmai/</code></p>
+  <div class="tbl"><table>
+    <tr><th>File</th><th>Contents</th></tr>
+    <tr><td><a href="v1/lidar/chiangmai/index.json"><code>index.json</code></a></td><td>Site, variable, units, method, citation, and the list of available months</td></tr>
+    <tr><td><a href="v1/lidar/chiangmai/latest.json"><code>latest.json</code></a></td><td>Most recent valid value, its time and age in minutes</td></tr>
+    <tr><td><a href="v1/lidar/chiangmai/recent.json"><code>recent.json</code></a></td><td>Last 72 hours</td></tr>
+    <tr><td><code>YYYY-MM.json</code></td><td>One month: <code>time[]</code> and <code>pbl_height_m[]</code> arrays</td></tr>
+    <tr><td><code>YYYY-MM.csv</code></td><td>One month: <code>time,pbl_height_m</code></td></tr>
+  </table></div>
+
+  <h2>Conventions</h2>
+  <ul>
+    <li>Times are ISO 8601 in Thai local time with the offset, e.g. <code>2026-12-08T11:40:00+07:00</code>.</li>
+    <li>Missing values are <code>null</code> in JSON and empty in CSV. Values outside 0–6000 m are treated as missing.</li>
+    <li>Data are archived every 10 minutes and published hourly. Near-real-time values may later be reprocessed.</li>
+  </ul>
+
+  <h2>Examples</h2>
+<pre>curl -s https://narit-casr.github.io/sky-atmosphere-monitor/api/v1/lidar/chiangmai/latest.json</pre>
+<pre># Python
+import pandas as pd
+df = pd.read_csv("https://narit-casr.github.io/sky-atmosphere-monitor/api/v1/lidar/chiangmai/2026-12.csv",
+                 parse_dates=["time"])</pre>
+<pre>% MATLAB
+r = webread('https://narit-casr.github.io/sky-atmosphere-monitor/api/v1/lidar/chiangmai/recent.json');
+t = datetime(r.time, 'InputFormat', 'yyyy-MM-dd''T''HH:mm:ssXXX', 'TimeZone', 'Asia/Bangkok');</pre>
+<pre>// JavaScript
+const r = await fetch("https://narit-casr.github.io/sky-atmosphere-monitor/api/v1/lidar/chiangmai/latest.json").then(x => x.json());</pre>
+
+  <h2>Citation</h2>
+  <p class="note">Macatangay, R. C., et al. (2025), Atmos. Meas. Tech., 18, 4347–4356, <a href="https://doi.org/10.5194/amt-18-4347-2025">doi:10.5194/amt-18-4347-2025</a>. Data: NARIT Sky &amp; Atmosphere Monitor. Contact: ronald@narit.or.th</p>
+</main>
+</body>
+</html>
